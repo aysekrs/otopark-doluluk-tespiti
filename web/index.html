@@ -16,9 +16,9 @@ main { display: grid; grid-template-columns: 360px 1fr; gap: 24px; padding: 24px
 @media (max-width: 1000px) { main { grid-template-columns: 1fr; padding: 16px; } }
 .adim { margin-bottom: 24px; }
 .adim h2 { margin: 0 0 10px; }
-.otoparklar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.otoparklar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .otopark-btn { cursor: pointer; text-align: center; font: inherit; padding: 10px 6px; }
-.otopark-btn b { display: block; } .otopark-btn span { font-size: 12px; }
+.otopark-btn b { display: block; } .otopark-btn span { font-size: 12px; display: block; } .otopark-btn small { display: block; font-size: 11px; margin-top: 3px; opacity: .8; }
 .surukle { padding: 18px; text-align: center; cursor: pointer; font-size: 14px; transition: background .15s, border-color .15s; }
 .ornek-baslik { margin-top: 14px; }
 .ornekler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
@@ -138,7 +138,8 @@ summary { color: var(--ink); font-family: var(--mono); text-decoration: underlin
 
     <button class="analiz" id="analizBtn" disabled>Analiz et</button>
     <div class="not">
-      Model yalnızca PKLot'taki 3 kameranın görüntüleriyle çalışır; park yeri haritası seçilen otoparka göre uygulanır.
+      Model PKLot'taki 3 kamerayla eğitildi. CNRPark8, İtalya'da modelin hiç görmediği bir kamera: genelleşmeyi canlı göstermek için eklendi.
+      Park yeri haritası seçilen otoparka göre uygulanır.
       Kesik çizgili kutucuklar modelin daha az emin olduğu park yerleridir.
     </div>
   </section>
@@ -332,7 +333,7 @@ summary { color: var(--ink); font-family: var(--mono); text-decoration: underlin
       otoparklar.forEach(o => {
         const b = document.createElement("button");
         b.className = "otopark-btn"; b.dataset.id = o.id;
-        b.innerHTML = `<b>${o.id}</b><span>${o.park_yeri_sayisi} park yeri</span>`;
+        b.innerHTML = `<b>${o.id}</b><span>${o.park_yeri_sayisi} park yeri</span>` + (o.aciklama ? `<small>${o.aciklama}</small>` : "");
         b.onclick = () => otoparkSec(o.id);
         kutu.appendChild(b);
       });

@@ -28,6 +28,16 @@ WEB_DIR = _yol("OTOPARK_WEB_DIR", PAKET_DIR / "web")            # index.html ve 
 KARE_DIR = _yol("OTOPARK_KARE_DIR", PAKET_DIR / "api_kareler")  # API'nin kaydettiği boyanmış kareler
 LOG_DIR = _yol("OTOPARK_LOG_DIR", PAKET_DIR / "loglar")         # kayıt (log) dosyaları
 
+# ----------------------------------------------------------------------------- otoparklar
+# Arayüzde otopark düğmesinin altında görünen kısa açıklama. Yeni otopark = rois/rois_<AD>.json + buraya bir satır.
+OTOPARK_BILGI = {
+    "PUCPR": "PKLot · Brezilya",
+    "UFPR04": "PKLot · Brezilya",
+    "UFPR05": "PKLot · Brezilya",
+    "CNRPark8": "İtalya · model hiç görmedi",
+}
+DIS_TEST_OTOPARKLARI = {"CNRPark8"}                             # eğitimde hiç kullanılmamış otoparklar
+
 # ----------------------------------------------------------------------------- model
 # Boş/dolu eşiği. None ise model/config.json'daki eşik kullanılır (val setinde F1'e göre seçilen 0.2308).
 ESIK: float | None = float(os.environ["OTOPARK_ESIK"]) if os.environ.get("OTOPARK_ESIK") else None

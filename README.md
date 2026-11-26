@@ -29,7 +29,7 @@ web arayüzü de var.
 ├─ config.py               bütün ayarlar (eşik, port, klasörler, log)
 ├─ web/                    web arayüzü (index.html + fontlar)
 ├─ model/                  config.json (+ resnet18_en_iyi.pt, aşağıya bak)
-├─ rois/                   park yeri haritaları: PUCPR (100), UFPR04 (28), UFPR05 (40)
+├─ rois/                   park yeri haritaları: PUCPR (100), UFPR04 (28), UFPR05 (40), CNRPark8 (54, İtalya)
 ├─ ornek/                  arayüzdeki örnek fotoğraflar
 ├─ roi_ciz.py              yeni kamera için park yerlerini fareyle çizme aracı
 ├─ notebooklar/            eğitim ve değerlendirme defterleri (Gün 1–6, Colab/Kaggle)
@@ -56,6 +56,7 @@ GPU gerekmez, işlemcide de çalışır. API belgeleri: http://localhost:8000/do
 ## Kullanım
 
 **Web arayüzü:** otoparkı seç, fotoğraf yükle ya da örneklerden birine tıkla, "Analiz et".
+`CNRPark8` İtalya'daki CNRPark+EXT veri setinden, modelin eğitimde hiç görmediği bir kamera; genelleşmeyi canlı göstermek için eklendi.
 
 **Komut satırı:**
 ```
@@ -80,7 +81,7 @@ print(sonuc["summary"])    # {'total': 28, 'occupied': ..., 'empty': ..., 'occup
 pip install -r requirements-dev.txt
 python -m pytest -v
 ```
-51 test: model tarafı (`otopark.py`) ve sunucu tarafı (`api.py`). Ayrıntılar: [`YAZILIM_DUZENI.md`](YAZILIM_DUZENI.md)
+54 test: model tarafı (`otopark.py`) ve sunucu tarafı (`api.py`). Ayrıntılar: [`YAZILIM_DUZENI.md`](YAZILIM_DUZENI.md)
 
 ## Veri
 

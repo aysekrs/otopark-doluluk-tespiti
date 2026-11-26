@@ -18,6 +18,7 @@ Eskiden eşik, port, klasör yolları gibi değerler kodun farklı yerlerine da�
 | `KARE_SAKLA` | 200 | `api_kareler/` en fazla bu kadar kare tutar, eskiler silinir |
 | `MAX_DOSYA_MB` | 15 | daha büyük yüklemeler reddedilir |
 | `GUVEN_UYARI` | 0.75 | güveni bunun altındaki yerler için uyarı yazılır |
+| `OTOPARK_BILGI` | 4 otopark | arayüzde otopark düğmesinin altındaki açıklama |
 | `LOG_SEVIYE` | `INFO` | `DEBUG` / `INFO` / `WARNING` |
 
 Her ayar kodu değiştirmeden ortam değişkeniyle de ezilebilir, örneğin `set OTOPARK_PORT=8080`.

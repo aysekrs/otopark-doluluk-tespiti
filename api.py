@@ -7,7 +7,7 @@ Belgeler:   http://localhost:8000/docs   (tarayıcıdan deneyebilirsin)
 
 Uçlar:
   GET  /saglik                 → sunucu ayakta mı
-  GET  /otoparklar             → tanımlı otoparklar ve park yeri sayıları
+  GET  /otoparklar             → tanımlı otoparklar, park yeri sayıları ve açıklamaları
   POST /analiz?otopark=UFPR04  → fotoğraf yükle (form alanı: dosya) → sonuç JSON'u
        &goruntu=true           → boyanmış kareyi base64 olarak da döndür
   GET  /kareler/{ad}.jpg       → boyanmış kareyi görüntü olarak ver (JSON'daki annotated_frame yolu)
@@ -91,7 +91,9 @@ def saglik():
 
 @app.get("/otoparklar")
 def otoparklar():
-    return [{"id": k, "park_yeri_sayisi": v} for k, v in analizci.otoparklar().items()]
+    sirali = sorted(analizci.otoparklar().items(), key=lambda kv: (kv[0] in config.DIS_TEST_OTOPARKLARI, kv[0]))
+    return [{"id": k, "park_yeri_sayisi": v, "aciklama": config.OTOPARK_BILGI.get(k, ""),
+             "dis_test": k in config.DIS_TEST_OTOPARKLARI} for k, v in sirali]   # dış test otoparkı en sonda
 
 
 @app.post("/analiz")

@@ -32,7 +32,10 @@ def test_saglik():
 def test_otoparklar():
     r = istemci.get("/otoparklar")
     assert r.status_code == 200
-    assert {o["id"] for o in r.json()} == {"PUCPR", "UFPR04", "UFPR05"}
+    assert {o["id"] for o in r.json()} == {"PUCPR", "UFPR04", "UFPR05", "CNRPark8"}
+    italya = next(o for o in r.json() if o["id"] == "CNRPark8")
+    assert italya["dis_test"] is True and italya["park_yeri_sayisi"] == 54
+    assert r.json()[-1]["id"] == "CNRPark8"                                  # dış test otoparkı en sonda
 
 
 def test_rois():

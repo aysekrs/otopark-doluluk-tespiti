@@ -122,7 +122,7 @@ def test_okunamayan_dosya_hata_verir(analizci, tmp_path):
 
 # ----------------------------------------------------------------------------- ROI dosyaları
 def test_uc_otopark_tanimli(analizci):
-    assert analizci.otoparklar() == {"PUCPR": 100, "UFPR04": 28, "UFPR05": 40}
+    assert analizci.otoparklar() == {"PUCPR": 100, "UFPR04": 28, "UFPR05": 40, "CNRPark8": 54}
 
 
 def test_bilinmeyen_otopark_hata_verir(analizci, ornek_goruntu):
@@ -130,11 +130,27 @@ def test_bilinmeyen_otopark_hata_verir(analizci, ornek_goruntu):
         analizci.analiz_et(ornek_goruntu, otopark="YOK")
 
 
-@pytest.mark.parametrize("otopark_adi", ["PUCPR", "UFPR04", "UFPR05"])
+FOTO_BOYUTU = {"PUCPR": (1280, 720), "UFPR04": (1280, 720), "UFPR05": (1280, 720), "CNRPark8": (1000, 750)}
+
+
+@pytest.mark.parametrize("otopark_adi", sorted(FOTO_BOYUTU))
 def test_roi_dosyalari_gecerli(analizci, otopark_adi):
     rois = analizci.rois(otopark_adi)                         # içeride roi_dogrula çalışır
     pts = np.concatenate([np.asarray(r["points"]) for r in rois])
-    assert pts[:, 0].max() < 1280 and pts[:, 1].max() < 720  # PKLot fotoğrafları 1280x720
+    w, h = FOTO_BOYUTU[otopark_adi]                           # PKLot 1280x720, CNRPark 1000x750
+    assert pts[:, 0].max() <= w and pts[:, 1].max() <= h
+
+
+def test_her_otoparkin_aciklamasi_var(analizci):
+    assert set(analizci.otoparklar()) <= set(config.OTOPARK_BILGI)
+    assert config.DIS_TEST_OTOPARKLARI <= set(config.OTOPARK_BILGI)
+
+
+def test_her_otoparkin_ornek_fotografi_var(analizci):
+    ornekler = [p.name for p in config.ORNEK_DIR.glob("*.jpg")]
+    for ad in analizci.otoparklar():
+        assert any(o.startswith(ad + "_") for o in ornekler), f"{ad} için ornek/ klasöründe fotoğraf yok"
+
 
 
 @pytest.mark.parametrize("bozuk", [
