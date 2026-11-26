@@ -1,0 +1,27 @@
+{
+ "agirlik": "resnet18_en_iyi.pt",
+ "esik": 0.2308330535888672,
+ "patch": 72,
+ "crop": 64,
+ "in_size": 96,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "aciklama": "G\u00fcn 3: ResNet18 (ImageNet) + ince ayar. Kesit 72x72 -> ortadan 64x64 -> 96x96. E\u015fik val F1'e g\u00f6re se\u00e7ildi.",
+ "test": {
+  "n": 118235,
+  "Accuracy": 0.9993149236689643,
+  "Precision": 0.9993099718393913,
+  "Recall": 0.9991795330797345,
+  "F1": 0.9992447482027804,
+  "ROC_AUC": 0.9997993289083786,
+  "PR_AP": 0.9998480076578816
+ }
+}

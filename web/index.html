@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otopark Doluluk Tespiti</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Anonymous Pro';src:url('/web/fonts/AnonymousPro-Regular.ttf');font-weight:400}
+@font-face{font-family:'Anonymous Pro';src:url('/web/fonts/AnonymousPro-Bold.ttf');font-weight:700}
+@font-face{font-family:'Bitter';src:url('/web/fonts/Bitter.ttf');font-weight:100 900}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+main { display: grid; grid-template-columns: 360px 1fr; gap: 24px; padding: 24px 32px 40px; max-width: 1500px; margin: 0 auto; }
+@media (max-width: 1000px) { main { grid-template-columns: 1fr; padding: 16px; } }
+.adim { margin-bottom: 24px; }
+.adim h2 { margin: 0 0 10px; }
+.otoparklar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.otopark-btn { cursor: pointer; text-align: center; font: inherit; padding: 10px 6px; }
+.otopark-btn b { display: block; } .otopark-btn span { font-size: 12px; }
+.surukle { padding: 18px; text-align: center; cursor: pointer; font-size: 14px; transition: background .15s, border-color .15s; }
+.ornek-baslik { margin-top: 14px; }
+.ornekler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.ornek { overflow: hidden; cursor: pointer; padding: 0; background: none; position: relative; }
+.ornek img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+.ornek small { position: absolute; left: 4px; bottom: 4px; font-size: 10px; padding: 1px 5px; }
+.secim { margin-top: 10px; font-size: 13px; min-height: 18px; line-height: 1.5; }
+button.analiz { width: 100%; padding: 15px; font: inherit; font-size: 17px; cursor: pointer; border: 0; }
+button.analiz:disabled { cursor: not-allowed; opacity: .45; }
+button:focus-visible, .surukle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.not { font-size: 12.5px; margin-top: 12px; line-height: 1.55; }
+.kartlar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 700px) { .kartlar { grid-template-columns: repeat(2, 1fr); } }
+.kart { padding: 14px 16px; }
+.bar { height: 8px; overflow: hidden; margin-top: 10px; }
+.bar div { height: 100%; width: 0; transition: width .5s; }
+.gorsel { position: relative; overflow: hidden; min-height: 300px; display: flex; align-items: center; justify-content: center; }
+.sahne { position: relative; width: 100%; }
+.sahne img { width: 100%; display: block; }
+#roiKatman { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#roiKatman polygon { fill: rgba(255, 214, 0, .14); stroke: #ffd600; stroke-width: 3; }
+.bos-durum { text-align: center; padding: 60px 20px; font-size: 15px; line-height: 1.7; }
+.yukleniyor { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 12px; font-size: 15px; }
+.yukleniyor.aktif { display: flex; }
+.spinner { width: 26px; height: 26px; border-radius: 50%; animation: don .8s linear infinite; }
+@keyframes don { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } .bar div { transition: none; } }
+.ipucu { display: none; font-size: 13px; padding: 10px 12px; margin-top: 10px; line-height: 1.5; }
+.ipucu.aktif { display: block; }
+.bilgi { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; margin: 14px 2px; }
+.yerler-baslik { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 10px; }
+.yerler-baslik h3 { margin: 0; }
+.lejant { font-size: 12px; display: flex; gap: 14px; }
+.lejant i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+.yerler { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+.yer { padding: 6px 0; text-align: center; font-size: 13px; font-weight: 700; }
+.yer.emin-degil { outline: 2px dashed var(--uyari); outline-offset: -2px; }
+details { margin-top: 18px; } summary { cursor: pointer; font-size: 14px; }
+pre { padding: 14px; max-height: 360px; overflow: auto; font-size: 12px; }
+.hata-kutu { display: none; padding: 12px 14px; margin-bottom: 14px; font-size: 14px; }
+.hata-kutu.aktif { display: block; }
+
+
+:root { --zemin:#24464a; --kagit:#fdfdfb; --ink:#232629; --muted:#6a6f73; --kirmizi:#b8322a; --yesil:#2f7a4a; --sari:#f0c419;
+  --bos:#2f7a4a; --dolu:#b8322a; --uyari:#b97d00; --focus:#f0c419;
+  --font:'Bitter', Georgia, serif; --mono:'Anonymous Pro', Consolas, monospace; --bg:var(--zemin); }
+.fis-ust { display: grid; grid-template-columns: 1fr auto; padding: 24px 32px 6px; color: #e8efee; column-gap: 20px; }
+.fis-ust h1 { margin: 0; font-size: 30px; font-weight: 800; }
+.fis-ust p { margin: 4px 0 0; grid-row: 2; color: #a9c2c0; font-size: 15px; }
+.durum { grid-row: 1 / 3; grid-column: 2; align-self: center; font-family: var(--mono); font-size: 14px; color: #a9c2c0; }
+.durum.ok { color: #9be3b4; } .durum.hata { color: #ffb3ab; }
+/* Sol: bilet makinesi */
+main > section.panel { background: #193336; color: #e8efee; padding: 22px; border-radius: 14px; align-self: start; box-shadow: inset 0 0 0 1px #2f5559; }
+.adim h2 { font-size: 17px; font-weight: 700; color: #fff; }
+.otopark-btn { background: #24464a; color: #e8efee; border: 1px solid #3a6266; border-radius: 8px; }
+.otopark-btn b { font-family: var(--mono); font-weight: 700; font-size: 16px; } .otopark-btn span { font-family: var(--mono); color: #a9c2c0; }
+.otopark-btn.secili { background: var(--sari); border-color: var(--sari); color: var(--ink); } .otopark-btn.secili span { color: #5b4a00; }
+.surukle { border: 1px dashed #5d8a8e; border-radius: 8px; color: #a9c2c0; } .surukle b { color: #fff; }
+.surukle.ustunde, .surukle:hover { border-color: var(--sari); color: var(--sari); }
+.not, .secim { color: #a9c2c0; } .secim b { color: #fff; }
+.ornek { border: 2px solid transparent; border-radius: 6px; } .ornek.secili { border-color: var(--sari); }
+.ornek small { background: rgba(0,0,0,.7); color: #fff; font-family: var(--mono); border-radius: 3px; }
+button.analiz { background: var(--sari); color: var(--ink); font-weight: 800; border-radius: 10px; box-shadow: 0 4px 0 #b8920a; }
+button.analiz:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #b8920a; }
+/* Sağ: sonuç fişi */
+.kartlar { background: var(--kagit); color: var(--ink); gap: 0; margin-bottom: 20px; padding: 18px 22px 22px; position: relative;
+  font-family: var(--mono); border-radius: 2px;
+  -webkit-mask: radial-gradient(circle 7px at 50% 100%, transparent 6.5px, #000 7px) 0 0/20px 100% repeat-x;
+          mask: radial-gradient(circle 7px at 50% 100%, transparent 6.5px, #000 7px) 0 0/20px 100% repeat-x; }
+.kartlar::before { content: "OTOPARK DOLULUK FİŞİ"; grid-column: 1 / -1; font-weight: 700; font-size: 13px; letter-spacing: .15em;
+  border-bottom: 1px dashed #9aa0a4; padding-bottom: 10px; margin-bottom: 12px; }
+.kart { padding: 4px 14px; border-left: 1px dashed #c3c7ca; } .kart:first-of-type { border-left: 0; padding-left: 0; }
+.kart .etiket { font-size: 13px; color: var(--muted); }
+.kart .deger { font-family: var(--mono); font-weight: 700; font-size: 40px; line-height: 1.1; }
+.kart.dolu .deger { color: var(--kirmizi); } .kart.bos .deger { color: var(--yesil); }
+.bar { background: #e3efe7; height: 10px; } .bar div { background: repeating-linear-gradient(90deg, var(--kirmizi) 0 6px, #d2463d 6px 8px); }
+.gorsel { background: #102426; border-radius: 10px; }
+.bos-durum { color: #8fb0ad; } .bos-durum b { color: #fff; }
+.yukleniyor { background: rgba(16,36,38,.7); color: #fff; font-family: var(--mono); }
+.spinner { border: 3px solid rgba(255,255,255,.25); border-top-color: var(--sari); }
+.ipucu { background: #fff3c4; color: #5b4a00; border-radius: 6px; }
+.bilgi { color: #a9c2c0; font-family: var(--mono); } .bilgi b { color: #fff; }
+#yerlerKutu { background: var(--kagit); color: var(--ink); padding: 4px 22px 22px; border-radius: 2px; margin-top: 6px; }
+.yerler-baslik h3 { font-size: 17px; } .lejant { color: var(--muted); font-family: var(--mono); }
+.yer { font-family: var(--mono); border: 1.5px solid currentColor; border-radius: 3px; background: transparent; }
+.yer.occupied { color: var(--kirmizi); } .yer.empty { color: var(--yesil); }
+summary { color: var(--ink); font-family: var(--mono); text-decoration: underline; } pre { background: #f0f1ee; color: var(--ink); border: 1px dashed #b7bbbe; }
+.hata-kutu { background: #ffe1dd; color: var(--kirmizi); border-radius: 6px; }
+
+</style>
+</head>
+<body>
+<header class="fis-ust">
+  <h1>Otopark Doluluk Tespiti</h1>
+  <p>Kamera görüntüsünden boş ve dolu park yerlerini bulur</p>
+  <div class="durum" id="durum">Sunucuya bağlanılıyor…</div>
+</header>
+
+<main>
+  <!-- SOL: kontroller -->
+  <section class="panel">
+    <div class="adim">
+      <h2>Otopark seç</h2>
+      <div class="otoparklar" id="otoparklar"></div>
+    </div>
+
+    <div class="adim">
+      <h2>Fotoğraf seç</h2>
+      <div class="surukle" id="surukle">
+        <b>Fotoğraf yükle</b><br>tıkla ya da buraya sürükle
+        <input type="file" id="dosya" accept="image/*" hidden>
+      </div>
+      <div class="not ornek-baslik">ya da örnek fotoğraflardan birini seç</div>
+      <div class="ornekler" id="ornekler"></div>
+      <div class="secim" id="secim"></div>
+    </div>
+
+    <button class="analiz" id="analizBtn" disabled>Analiz et</button>
+    <div class="not">
+      Model yalnızca PKLot'taki 3 kameranın görüntüleriyle çalışır; park yeri haritası seçilen otoparka göre uygulanır.
+      Kesik çizgili kutucuklar modelin daha az emin olduğu park yerleridir.
+    </div>
+  </section>
+
+  <!-- SAĞ: sonuçlar -->
+  <section>
+    <div class="hata-kutu" id="hata"></div>
+    <div class="kartlar">
+      <div class="kart"><div class="etiket">Toplam park yeri</div><div class="deger" id="kToplam">–</div></div>
+      <div class="kart dolu"><div class="etiket">Dolu yer</div><div class="deger" id="kDolu">–</div></div>
+      <div class="kart bos"><div class="etiket">Boş yer</div><div class="deger" id="kBos">–</div></div>
+      <div class="kart"><div class="etiket">Doluluk oranı</div><div class="deger" id="kOran">–</div>
+        <div class="bar"><div id="oranBar"></div></div></div>
+    </div>
+
+    <div class="gorsel" id="gorsel">
+      <div class="bos-durum" id="bosDurum">Soldan bir otopark ve fotoğraf seçip<br><b>Analiz et</b>'e bas.<br>
+        Park yerleri burada <span style="color:#4ade80">yeşil (boş)</span> / <span style="color:#f87171">kırmızı (dolu)</span> boyanacak.</div>
+      <div class="sahne" id="sahne" hidden>
+        <img id="sonucImg" alt="">
+        <svg id="roiKatman" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="yukleniyor" id="yukleniyor"><div class="spinner"></div>Analiz ediliyor…</div>
+    </div>
+
+    <div class="ipucu" id="ipucu">Sarı çerçeveler seçilen otoparkın park yeri haritası. Çerçeveler park yerlerinin üstüne oturmuyorsa
+      yanlış otopark seçilmiştir (ya da kamera kaymıştır); sonuç doğru çıkmaz.</div>
+    <div class="bilgi" id="bilgi"></div>
+
+    <div id="yerlerKutu" hidden>
+      <div class="yerler-baslik">
+        <h3>Park yerleri</h3>
+        <div class="lejant"><span><i style="background:var(--bos)"></i>Boş</span><span><i style="background:var(--dolu)"></i>Dolu</span></div>
+      </div>
+      <div class="yerler" id="yerler"></div>
+      <details>
+        <summary>API'nin döndürdüğü JSON'u göster</summary>
+        <pre id="jsonCikti"></pre>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Sayfa API ile aynı sunucudan açıldığında adres boş kalır; başka yerden açılırsa buraya sunucu adresi yazılır.
+  const API = "";
+
+  const $ = (id) => document.getElementById(id);
+  let secilenOtopark = null;      // "UFPR04" gibi
+  let secilenDosya = null;        // kullanıcının yüklediği File
+  let secilenOrnek = null;        // "UFPR04_1_....jpg"
+  let ornekListesi = [];
+  let otoparkIdleri = [];
+  let hamSrc = null;              // analizden önceki ham fotoğraf
+  let sonucGosteriliyor = false;
+  const roiOnbellek = {};
+
+  function durum(metin, tur) { const d = $("durum"); d.textContent = metin; d.className = "durum " + (tur || ""); }
+  function hata(metin) { const h = $("hata"); h.textContent = metin || ""; h.classList.toggle("aktif", !!metin); }
+  function hazirMi() { $("analizBtn").disabled = !(secilenOtopark && (secilenDosya || secilenOrnek)); }
+
+  function otoparkSec(id) {
+    secilenOtopark = id;
+    document.querySelectorAll(".otopark-btn").forEach(b => b.classList.toggle("secili", b.dataset.id === id));
+    if (secilenOrnek && !secilenOrnek.startsWith(id + "_")) {   // başka otoparkın örneği seçiliydi: seçimi temizle
+      secilenOrnek = null; hamSrc = null; $("secim").innerHTML = "";
+      $("sahne").hidden = true; $("bosDurum").hidden = false; $("ipucu").classList.remove("aktif"); sonucuTemizle();
+    }
+    ornekleriCiz();
+    if (hamSrc) onizle(hamSrc);    // otopark değişince eski sonuç geçersiz: ham fotoğrafa ve yeni haritaya dön
+    hazirMi();
+  }
+
+  async function roiCiz() {
+    const svg = $("roiKatman"), img = $("sonucImg");
+    if (!hamSrc || !secilenOtopark || sonucGosteriliyor || !img.naturalWidth) { svg.innerHTML = ""; return; }
+    try {
+      const lot = secilenOtopark;
+      const rois = roiOnbellek[lot] || (roiOnbellek[lot] = await fetch(`${API}/rois/${encodeURIComponent(lot)}`).then(r => r.json()));
+      if (lot !== secilenOtopark || sonucGosteriliyor) return;
+      svg.setAttribute("viewBox", `0 0 ${img.naturalWidth} ${img.naturalHeight}`);
+      svg.innerHTML = rois.map(r => `<polygon points="${r.points.map(p => p.join(",")).join(" ")}"/>`).join("");
+      $("ipucu").classList.add("aktif");
+    } catch (e) { svg.innerHTML = ""; }
+  }
+
+  function ornekleriCiz() {
+    const kutu = $("ornekler"); kutu.innerHTML = "";
+    const liste = secilenOtopark ? ornekListesi.filter(a => a.startsWith(secilenOtopark + "_")) : ornekListesi;
+    liste.forEach(ad => {
+      const b = document.createElement("button");
+      b.className = "ornek" + (ad === secilenOrnek ? " secili" : "");
+      b.title = ad;
+      b.innerHTML = `<img src="${API}/ornek/${encodeURIComponent(ad)}" alt="${ad}" loading="lazy"><small>${ad.split("_")[0]}</small>`;
+      b.onclick = () => {
+        secilenOrnek = ad; secilenDosya = null; $("dosya").value = "";
+        hamSrc = `${API}/ornek/${encodeURIComponent(ad)}`;
+        if (ad.split("_")[0] !== secilenOtopark) otoparkSec(ad.split("_")[0]); else { ornekleriCiz(); onizle(hamSrc); }
+        $("secim").innerHTML = `Seçilen: <b>${ad}</b> (örnek)`;
+        hazirMi();
+      };
+      kutu.appendChild(b);
+    });
+  }
+
+  function dosyaSec(f) {
+    if (!f || !f.type.startsWith("image/")) { hata("Lütfen bir resim dosyası seç (jpg / png)."); return; }
+    hata(""); secilenDosya = f; secilenOrnek = null;
+    hamSrc = URL.createObjectURL(f);
+    const bulunan = otoparkIdleri.find(id => f.name.toUpperCase().startsWith(id.toUpperCase()));
+    if (bulunan && bulunan !== secilenOtopark) otoparkSec(bulunan); else { ornekleriCiz(); onizle(hamSrc); }
+    $("secim").innerHTML = `Seçilen: <b>${f.name}</b> (yüklenen)` +
+      (bulunan ? `<br>Dosya adından otopark tanındı: <b>${bulunan}</b>` : `<br>Otoparkı kontrol et: sarı çerçeveler park yerlerine oturmalı.`);
+    hazirMi();
+  }
+
+  function onizle(src) {     // analizden önce ham fotoğrafı + park yeri haritasını göster
+    sonucGosteriliyor = false; $("roiKatman").innerHTML = "";
+    $("bosDurum").hidden = true; $("sahne").hidden = false;
+    const img = $("sonucImg");
+    img.onload = roiCiz;
+    if (img.src !== src) img.src = src; else roiCiz();
+    sonucuTemizle();
+  }
+
+  function sonucuTemizle() {
+    ["kToplam", "kDolu", "kBos", "kOran"].forEach(id => $(id).textContent = "–");
+    $("oranBar").style.width = "0"; $("bilgi").innerHTML = ""; $("yerlerKutu").hidden = true;
+  }
+
+  async function analizEt() {
+    hata(""); $("analizBtn").disabled = true; $("yukleniyor").classList.add("aktif");
+    try {
+      let yanit;
+      if (secilenDosya) {
+        const form = new FormData(); form.append("dosya", secilenDosya);
+        yanit = await fetch(`${API}/analiz?otopark=${encodeURIComponent(secilenOtopark)}`, { method: "POST", body: form });
+      } else {
+        yanit = await fetch(`${API}/analiz/ornek/${encodeURIComponent(secilenOrnek)}`, { method: "POST" });
+      }
+      const veri = await yanit.json();
+      if (!yanit.ok) throw new Error(veri.detail || `Sunucu hatası (${yanit.status})`);
+      sonucuGoster(veri);
+    } catch (e) {
+      hata("Analiz yapılamadı: " + e.message);
+    } finally {
+      $("yukleniyor").classList.remove("aktif"); hazirMi();
+    }
+  }
+
+  function sonucuGoster(v) {
+    const s = v.summary;
+    sonucGosteriliyor = true; $("roiKatman").innerHTML = ""; $("ipucu").classList.remove("aktif");
+    $("sonucImg").onload = null;
+    $("kToplam").textContent = s.total;
+    $("kDolu").textContent = s.occupied;
+    $("kBos").textContent = s.empty;
+    $("kOran").textContent = "%" + Math.round(s.occupancy_rate * 100);
+    $("oranBar").style.width = (s.occupancy_rate * 100) + "%";
+    $("sonucImg").src = `${API}${v.annotated_frame}?t=${Date.now()}`;   // ?t= tarayıcı önbelleğini atlatır
+
+    const emin = v.slots.filter(x => x.confidence < 0.75).length;
+    $("bilgi").innerHTML =
+      `<span>Otopark: <b>${v.source}</b></span>` +
+      `<span>Analiz süresi: <b>${(v.processing_ms / 1000).toFixed(2)} sn</b></span>` +
+      `<span>Zaman: <b>${v.timestamp.replace("T", " ")}</b></span>` +
+      `<span>Yöntem: <b>CNN + ROI</b></span>` +
+      `<span>Az emin olunan yer: <b>${emin}</b></span>`;
+
+    const kutu = $("yerler"); kutu.innerHTML = "";
+    v.slots.slice().sort((a, b) => a.id - b.id).forEach(y => {
+      const d = document.createElement("div");
+      d.className = `yer ${y.status}` + (y.confidence < 0.75 ? " emin-degil" : "");
+      d.textContent = y.id;
+      d.title = `Park yeri ${y.id}: ${y.status === "occupied" ? "DOLU" : "BOŞ"} · güven %${Math.round(y.confidence * 100)}`;
+      kutu.appendChild(d);
+    });
+    $("jsonCikti").textContent = JSON.stringify(v, (k, val) => k === "polygon" ? JSON.stringify(val) : val, 2);
+    $("yerlerKutu").hidden = false;
+  }
+
+  async function baslat() {
+    try {
+      const [saglik, otoparklar, ornekler] = await Promise.all([
+        fetch(`${API}/saglik`).then(r => r.json()),
+        fetch(`${API}/otoparklar`).then(r => r.json()),
+        fetch(`${API}/ornekler`).then(r => r.json()),
+      ]);
+      durum(`● Model hazır (${saglik.cihaz === "cuda" ? "GPU" : "CPU"})`, "ok");
+      const kutu = $("otoparklar");
+      otoparklar.forEach(o => {
+        const b = document.createElement("button");
+        b.className = "otopark-btn"; b.dataset.id = o.id;
+        b.innerHTML = `<b>${o.id}</b><span>${o.park_yeri_sayisi} park yeri</span>`;
+        b.onclick = () => otoparkSec(o.id);
+        kutu.appendChild(b);
+      });
+      ornekListesi = ornekler;
+      otoparkIdleri = otoparklar.map(o => o.id);
+      ornekleriCiz();
+    } catch (e) {
+      durum("● Sunucuya bağlanılamadı", "hata");
+      hata("API'ye ulaşılamadı. Sunucu çalışıyor mu? Terminalde: uvicorn api:app --port 8000");
+    }
+  }
+
+  const surukle = $("surukle");
+  surukle.onclick = () => $("dosya").click();
+  $("dosya").onchange = (e) => dosyaSec(e.target.files[0]);
+  surukle.ondragover = (e) => { e.preventDefault(); surukle.classList.add("ustunde"); };
+  surukle.ondragleave = () => surukle.classList.remove("ustunde");
+  surukle.ondrop = (e) => { e.preventDefault(); surukle.classList.remove("ustunde"); dosyaSec(e.dataTransfer.files[0]); };
+  $("analizBtn").onclick = analizEt;
+  baslat();
+</script>
+</body>
+</html>
